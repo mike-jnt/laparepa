@@ -1,0 +1,17 @@
+/* La Parepa C2.13.33 · visibilidad de acciones dinámicas */
+/* Fallbacks: estas clases se usan en JS dinámico pero no estaban incluidas en tailwind.generated.css. */
+.bg-slate-900{background-color:#0f172a!important}.bg-gray-800{background-color:#1f2937!important}.bg-gray-700{background-color:#374151!important}
+.bg-blue-700{background-color:#1d4ed8!important}.bg-sky-700{background-color:#0369a1!important}.bg-violet-700{background-color:#6d28d9!important}
+.bg-indigo-700{background-color:#4338ca!important}.bg-emerald-600{background-color:#059669!important}.bg-amber-500{background-color:#f59e0b!important}
+.bg-purple-600{background-color:#9333ea!important}.text-slate-950{color:#020617!important}.text-black{color:#000!important}
+.hover\:bg-slate-900:hover{background-color:#0f172a!important}.hover\:bg-gray-800:hover{background-color:#1f2937!important}.hover\:bg-blue-700:hover{background-color:#1d4ed8!important}
+.hover\:bg-sky-700:hover{background-color:#0369a1!important}.hover\:bg-violet-700:hover{background-color:#6d28d9!important}.hover\:bg-indigo-700:hover{background-color:#4338ca!important}
+.hover\:bg-emerald-600:hover{background-color:#059669!important}.hover\:bg-purple-600:hover{background-color:#9333ea!important}
+
+/* Los botones de los módulos FE agregados recientemente usan texto oscuro y fondo visible,
+   sin depender de que Tailwind haya generado la clase en tiempo de build. */
+.lp-fe-btn{color:#111827!important;background:#f3f4f6!important;border:1px solid #94a3b8!important;box-shadow:0 1px 2px rgba(15,23,42,.10);cursor:pointer;transition:filter .15s ease,transform .05s ease}
+.lp-fe-btn:hover{filter:brightness(.97)}.lp-fe-btn:active{transform:translateY(1px)}.lp-fe-btn:disabled{opacity:.48!important;cursor:not-allowed}
+.lp-fe-btn--success{background:#bbf7d0!important;border-color:#4ade80!important}.lp-fe-btn--info{background:#bae6fd!important;border-color:#38bdf8!important}
+.lp-fe-btn--violet{background:#ddd6fe!important;border-color:#a78bfa!important}.lp-fe-btn--warning{background:#fde68a!important;border-color:#f59e0b!important}
+.lp-fe-btn--danger{background:#fecaca!important;border-color:#f87171!important}.lp-fe-btn--dark{background:#e2e8f0!important;border-color:#94a3b8!important}

@@ -1,0 +1,7 @@
+*.pem
+*.key
+*service-account*
+config.cmd
+respaldos/
+_storage_legacy/
+node_modules/

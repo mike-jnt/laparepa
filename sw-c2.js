@@ -1,13 +1,14 @@
-/* La Parepa C2.13.15 - caché controlada del shell */
+/* La Parepa C2.13.30 - caché controlada del shell */
 'use strict';
-const VERSION = 'C2.13.15-PROMOCIONES-LUN-MAR-MIE';
+const VERSION = 'C2.13.34-GITHUB-V3';
 const STATIC_CACHE = `laparepa-static-${VERSION}`;
 const RUNTIME_CACHE = `laparepa-runtime-${VERSION}`;
 const APP_SHELL = [
-  './', './index.html?v=C2.13.15', './finanzas.html?v=C2.13.15', './inventario.html?v=C2.13.15', './nomina.html?v=C2.13.15',
-  './manifest.webmanifest?v=C2.13.15', './css/modules-c2.css?v=C2.13.15', './css/tailwind.generated.css?v=C2.13.15', './css/tables-c2.6.css?v=C2.13.15',
-  './js/lp-core-c2.js?v=C2.13.15', './js/lp-pos-c2.js?v=C2.13.15', './js/lp-concurrencia-c2.js?v=C2.13.15', './js/lp-apertura-global-c2.js?v=C2.13.15', './js/lp-mantenimiento-datos-c2.js?v=C2.13.15', './js/lp-finanzas-c2.js?v=C2.13.15',
-  './js/lp-inventario-c2.js?v=C2.13.15', './js/lp-nomina-c2.js?v=C2.13.15', './js/lp-promociones-reglas-c2.js?v=C2.13.15', './js/lp-promociones-c2.js?v=C2.13.15', './assets/logo-laparepa.png'
+  './', './index.html?v=C2.13.34-GITHUB-V3', './finanzas.html?v=C2.13.34-GITHUB-V3', './inventario.html?v=C2.13.34-GITHUB-V3', './nomina.html?v=C2.13.34-GITHUB-V3',
+  './manifest.webmanifest?v=C2.13.34-GITHUB-V3', './css/modules-c2.css?v=C2.13.34-GITHUB-V3', './css/tailwind.generated.css?v=C2.13.34-GITHUB-V3', './css/tables-c2.6.css?v=C2.13.34-GITHUB-V3',
+  './js/lp-runtime-config.js?v=C2.13.34-v3', './js/lp-cloudflare-bridge-c2.js?v=C2.13.34-v2-candidato', './js/lp-core-c2.js?v=C2.13.34-GITHUB-V3', './js/lp-pos-c2.js?v=C2.13.34-GITHUB-V3', './js/lp-facturacion-electronica-c2.js?v=C2.13.34-GITHUB-V3', './js/lp-facturacion-reportes-c2.js?v=C2.13.34-GITHUB-V3',
+  './js/lp-facturacion-control-c2.js?v=C2.13.34-GITHUB-V3', './js/lp-concurrencia-c2.js?v=C2.13.34-GITHUB-V3', './js/lp-apertura-global-c2.js?v=C2.13.34-GITHUB-V3', './js/lp-mantenimiento-datos-c2.js?v=C2.13.34-GITHUB-V3', './js/lp-finanzas-c2.js?v=C2.13.34-GITHUB-V3',
+  './js/lp-inventario-c2.js?v=C2.13.34-GITHUB-V3', './js/lp-nomina-c2.js?v=C2.13.34-GITHUB-V3', './data/municipalities.json?v=C2.13.34-GITHUB-V3', './assets/logo-laparepa.png'
 ];
 
 self.addEventListener('install', event => {
@@ -29,7 +30,7 @@ async function networkFirst(request) {
     if (response && (response.ok || response.type === 'opaque')) await cache.put(request, response.clone());
     return response;
   } catch (error) {
-    return (await cache.match(request)) || (await caches.match('./index.html?v=C2.13.15'));
+    return (await cache.match(request)) || (await caches.match('./index.html?v=C2.13.34-GITHUB-V3'));
   }
 }
 

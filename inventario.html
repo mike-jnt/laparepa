@@ -1,7 +1,10 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inventario · La Parepa C2.11</title>
-<link rel="stylesheet" href="css/modules-c2.css?v=C2.13.15">
+<link rel="stylesheet" href="css/modules-c2.css?v=C2.13.33">
+<link rel="stylesheet" href="css/visibility-c2.13.33.css?v=C2.13.33">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script><script src="js/lp-core-c2.js?v=C2.13.15"></script></head><body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script><script src="js/lp-core-c2.js?v=C2.13.33"></script><script src="js/lp-runtime-config.js?v=C2.13.34-v3"></script>
+<script src="js/lp-cloudflare-bridge-c2.js?v=C2.13.34-v2-candidato"></script>
+</head><body>
 <header class="header"><div class="header-inner"><div><h1>📦 Inventario La Parepa</h1><p>Existencias oficiales, movimientos y bebidas vinculadas al catálogo.</p></div><div class="header-actions"><a class="btn-link" href="index.html">← Volver al POS</a><span id="status" class="status">Validando sesión…</span></div></div></header>
 <main class="container grid">
 <section id="message" class="notice hidden"></section>
@@ -11,4 +14,4 @@
 </section>
 <section class="card"><div class="form-row"><div><h2>Inventario actual</h2><input id="search" placeholder="Buscar producto…"></div><div><h2>Acciones</h2><div class="actions"><button class="btn secondary" id="refresh">Actualizar</button><button class="btn success" id="exportPdf">Exportar PDF</button></div></div></div><div class="metrics"><div class="metric"><small>Productos activos</small><strong id="metricProducts">0</strong></div><div class="metric"><small>Stock bajo</small><strong id="metricLow">0</strong></div><div class="metric"><small>Operaciones pendientes</small><strong id="metricPending">0</strong></div></div><div class="table-wrap" style="margin-top:14px"><table class="table"><thead><tr><th>Producto</th><th>Stock</th><th>Tipo</th><th>Actualizado</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="inventoryBody"></tbody></table></div></section>
 <section class="card"><h2>Últimos movimientos</h2><div class="table-wrap"><table class="table"><thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Anterior</th><th>Nuevo</th><th>Responsable</th></tr></thead><tbody id="movementBody"></tbody></table></div><div class="pager"><span id="movementInfo">Página 1</span><div class="actions"><button class="btn secondary" id="prevMovement">← Anterior</button><button class="btn secondary" id="nextMovement">Siguiente →</button></div></div></section>
-</main><script src="js/lp-inventario-c2.js?v=C2.13.15"></script></body></html>
+</main><script src="js/lp-inventario-c2.js?v=C2.13.33"></script></body></html>

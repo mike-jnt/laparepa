@@ -1,8 +1,8 @@
-/* La Parepa C2.13.11 - núcleo compartido, caché de consultas y perfiles Authentication */
+/* La Parepa C2.13.26 - núcleo compartido, caché de consultas y perfiles Authentication */
 (function (global) {
   'use strict';
 
-  const VERSION = 'C2.13.15-PROMOCIONES-LUN-MAR-MIE';
+  const VERSION = 'C2.13.26-AMBIENTE-FE-SEGURO';
   const PROJECT_ID = 'laparepa';
   const CONFIG = Object.freeze({
     apiKey: 'AIzaSyDRnuHOt_hH7BWvoEmbDhsarehUE_ItzWg',

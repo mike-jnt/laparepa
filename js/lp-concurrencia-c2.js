@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  const VERSION = 'C2.13.1';
+  const VERSION = 'C2.13.26';
   const COLLECTION = 'sesionesPOS';
   const LEASE_MS = 120000;
   const HEARTBEAT_MS = 30000;
@@ -21,6 +21,7 @@
   let heartbeatTimer = null;
   let localTimer = null;
   let acquiring = null;
+  let renewing = null;
 
   function services() {
     try {
@@ -219,39 +220,97 @@
     try { return await acquiring; } finally { acquiring = null; }
   }
 
-  async function renew() {
+  function retryableHeartbeatError(error) {
+    const code = String(error?.code || '').toLowerCase();
+    const msg = String(error?.message || '').toLowerCase();
+    return code.includes('failed-precondition') ||
+           code.includes('aborted') ||
+           msg.includes('failed-precondition') ||
+           msg.includes('transaction') ||
+           msg.includes('contention');
+  }
+
+  function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+  async function renewOnce() {
     if (!currentUid || !active || !online()) return false;
     const { db, auth } = services();
     const user = auth?.currentUser;
     if (!user || user.uid !== currentUid) return false;
+
     const ref = db.collection(COLLECTION).doc(currentUid);
     const sid = getSessionId();
     const now = Date.now();
-    try {
-      await db.runTransaction(async tx => {
-        const snap = await tx.get(ref);
-        const data = snap.exists ? (snap.data() || {}) : {};
-        if (!snap.exists || data.sessionId !== sid) {
-          const err = new Error('La sesión POS fue tomada por otro navegador.'); err.code='lp/session-lost'; throw err;
+
+    await db.runTransaction(async tx => {
+      const snap = await tx.get(ref);
+      const data = snap.exists ? (snap.data() || {}) : {};
+      if (!snap.exists || data.sessionId !== sid) {
+        const err = new Error('La sesión POS fue tomada por otro navegador.');
+        err.code='lp/session-lost';
+        throw err;
+      }
+
+      const participantes = cleanParticipants(data.participantes || {}, now);
+      participantes[pageId] = participant(
+        now,
+        readSharedFlag() ? 'compartida' : (data.modoCompartido ? 'compartida' : 'principal')
+      );
+      const compartida = Object.keys(participantes).length > 1;
+
+      tx.set(ref, {
+        pageId,
+        participantes,
+        modoCompartido: compartida,
+        heartbeatAt: global.firebase.firestore.Timestamp.fromMillis(now),
+        expiresAt: global.firebase.firestore.Timestamp.fromMillis(now + LEASE_MS),
+        version: VERSION
+      }, { merge:true });
+
+      setSharedFlag(compartida || readSharedFlag());
+    });
+
+    writeLocalLock(currentUid);
+    return true;
+  }
+
+  async function renew() {
+    if (renewing) return renewing;
+
+    renewing = (async () => {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          return await renewOnce();
+        } catch (error) {
+          if (String(error?.code || '').includes('session-lost')) {
+            setBlocked(error.message || 'La sesión POS perdió el control operativo.');
+            return false;
+          }
+
+          if (retryableHeartbeatError(error)) {
+            if (attempt < 2) {
+              await wait(180 + Math.floor(Math.random() * 420) + attempt * 250);
+              continue;
+            }
+
+            // Un heartbeat perdido no invalida la sesión: el lease dura 120 s
+            // y habrá otro intento 30 s después.
+            console.warn('[C2.13.26] Heartbeat POS aplazado por contención temporal de Firestore.', error);
+            writeLocalLock(currentUid);
+            return true;
+          }
+
+          setBlocked(error?.message || 'La sesión POS perdió el control operativo.');
+          return false;
         }
-        const participantes = cleanParticipants(data.participantes || {}, now);
-        participantes[pageId] = participant(now, readSharedFlag() ? 'compartida' : (data.modoCompartido ? 'compartida' : 'principal'));
-        const compartida = Object.keys(participantes).length > 1;
-        tx.set(ref, {
-          pageId,
-          participantes,
-          modoCompartido: compartida,
-          heartbeatAt: global.firebase.firestore.Timestamp.fromMillis(now),
-          expiresAt: global.firebase.firestore.Timestamp.fromMillis(now + LEASE_MS),
-          version: VERSION
-        }, { merge:true });
-        setSharedFlag(compartida || readSharedFlag());
-      });
-      writeLocalLock(currentUid);
+      }
       return true;
-    } catch (error) {
-      setBlocked(error.message || 'La sesión POS perdió el control operativo.');
-      return false;
+    })();
+
+    try {
+      return await renewing;
+    } finally {
+      renewing = null;
     }
   }
 
