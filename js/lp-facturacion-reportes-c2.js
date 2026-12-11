@@ -39,6 +39,23 @@
     try { return global.formatearCOP?.(Number(v||0)) || `$${Number(v||0).toLocaleString('es-CO')}`; }
     catch(_){ return `$${Number(v||0).toLocaleString('es-CO')}`; }
   }
+  /* LP_NUMERO_VENTA_FISCAL_VISIBLE_V322: numero visible derivado, sin modificar ventas. */
+  function numeroInternoV322(sale={}) {
+    const raw=String(sale.comanda ?? sale.recibo ?? '').trim();
+    if(!/^\d+$/.test(raw) || !/[1-9]/.test(raw)) return 'INTERNO-PENDIENTE';
+    const dia=String(sale.diaClave ?? '').trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(dia) ? 'INT-'+dia.replace(/-/g,'')+'-'+raw.padStart(4,'0') : 'INT-'+raw.padStart(4,'0');
+  }
+  function folioAutorizadoV322(sale={}) {
+    const fe=sale.facturacionElectronica||{};
+    const prefix=String(fe.prefix??'').trim();
+    const number=String(fe.number??'').trim();
+    return saleFEState(sale)==='autorizado' && prefix && /^\d+$/.test(number) && /[1-9]/.test(number) ? prefix+number : '';
+  }
+  function numeroVentaV322(sale={}) {
+    return folioAutorizadoV322(sale) || numeroInternoV322(sale);
+  }
+
   function normalizeSale(raw){
     return typeof global.normalizarVenta==='function' ? global.normalizarVenta(raw||{}) : (raw||{});
   }
@@ -202,7 +219,7 @@
             <div class="lp-fe-table-wrap overflow-x-auto border rounded-2xl">
               <table class="lp-fe-table w-full min-w-[1050px] text-sm">
                 <thead class="bg-slate-900 text-white">
-                  <tr><th class="p-3 text-center">Elegir</th><th class="p-3 text-left">Fecha</th><th class="p-3 text-left">Comanda</th><th class="p-3 text-left">Cliente</th><th class="p-3 text-left">Tipo / pago</th><th class="p-3 text-right">Total</th><th class="p-3 text-left">Estado FE</th><th class="p-3 text-left">Acciones</th></tr>
+                  <tr><th class="p-3 text-center">Elegir</th><th class="p-3 text-left">Fecha</th><th class="p-3 text-left">N.º de venta</th><th class="p-3 text-left">Cliente</th><th class="p-3 text-left">Tipo / pago</th><th class="p-3 text-right">Total</th><th class="p-3 text-left">Estado FE</th><th class="p-3 text-left">Acciones</th></tr>
                 </thead>
                 <tbody id="lpFESalesBody"></tbody>
               </table>
@@ -631,7 +648,7 @@
     }
     const canceled=isCancelled(sale);
     const authorized=saleFEState(sale)==='autorizado';
-    if(text) text.innerHTML=`Comanda <b>${esc(sale.comanda??sale.recibo??'-')}</b> · ${esc(sale.cliente||'Consumidor final')} · <b>${money(sale.totalCobrado??sale.total)}</b> · ${esc(formatDate(sale.fechaISO||sale.fecha))}`;
+    if(text) text.innerHTML=`Venta N.º <b>${esc(numeroVentaV322(sale))}</b> (interno: ${esc(numeroInternoV322(sale))}) · ${esc(sale.cliente||'Consumidor final')} · <b>${money(sale.totalCobrado??sale.total)}</b> · ${esc(formatDate(sale.fechaISO||sale.fecha))}`;
     if(btn){
       btn.disabled=!canManage()||canceled||authorized;
       btn.textContent=authorized?'✅ Ya está facturada':canceled?'⛔ Venta cancelada':'🧾 Facturar venta seleccionada';
@@ -712,7 +729,7 @@
         return `<tr class="border-b ${canceled?'bg-red-50':''} ${checked?'ring-1 ring-inset ring-red-200 bg-red-50/40':''}">
           <td class="p-3 text-center"><input type="radio" name="lpFESelectedSale" ${checked} onchange="lpFEReportSeleccionarVenta('${esc(s._docId)}')" class="w-4 h-4 accent-red-600" aria-label="Seleccionar venta"></td>
           <td class="p-3">${esc(formatDate(s.fechaISO||s.fecha))}</td>
-          <td class="p-3 font-black">${esc(s.comanda??s.recibo??'-')}</td>
+          <td class="p-3 font-black"><div class="text-sm">${esc(numeroVentaV322(s))}</div><div class="text-[11px] text-gray-500 font-normal">Interno: ${esc(numeroInternoV322(s))}</div></td>
           <td class="p-3"><div class="font-semibold">${esc(s.cliente||'Consumidor final')}</div><div class="text-[11px] text-gray-400 max-w-[170px] truncate" title="${esc(s._docId)}">${esc(s._docId)}</div></td>
           <td class="p-3">${esc(s.tipoPedido||'-')}<div class="text-xs text-gray-500">${esc(s.formaPago||s.metodoPago||'-')}</div></td>
           <td class="p-3 text-right font-black">${money(s.totalCobrado??s.total)}</td>
