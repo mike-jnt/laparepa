@@ -13422,7 +13422,9 @@ function mostrarModuloIndependiente(nombreModulo) {
     const movimientoRef = firestoreDb.collection('movimientosInventario').doc(`${id}_${revision}`.slice(0, 190));
 
     await firestoreDb.runTransaction(async function (tx) {
-      const ventaSnap = await tx.get(ventaRef);
+      const ventaSnap = await tx.get(ventaRef);
+      const qrJobRef = normalizada.autoFacturaQr === true ? firestoreDb.collection('facturacionQrOutbox').doc(id) : null;
+      const qrJobSnap = qrJobRef ? await tx.get(qrJobRef) : null;
       const movimientoSnap = await tx.get(movimientoRef);
       if (movimientoSnap.exists) return;
 
@@ -13467,7 +13469,17 @@ function mostrarModuloIndependiente(nombreModulo) {
       limpia.usuarioEmail = actualUsuario?.email || limpia.usuarioEmail || '';
       limpia.actualizadoServidor = firebase.firestore.FieldValue.serverTimestamp();
       if (!anterior) limpia.creadoServidor = firebase.firestore.FieldValue.serverTimestamp();
-      tx.set(ventaRef, limpia, { merge: true });
+      tx.set(ventaRef, limpia, { merge: true });
+      // Trabajo QR creado EN LA MISMA transaccion que la venta.
+      if (qrJobRef && qrJobSnap && !qrJobSnap.exists && !anterior) {
+        tx.set(qrJobRef, {
+          ventaId:id,
+          estado:'pendiente',
+          creadoEn:firebase.firestore.FieldValue.serverTimestamp(),
+          creadoPorUid:actualUsuario?.uid || '',
+          versionSistema:'Cloudflare-v3.2.2-automations'
+        }, {merge:false});
+      }
 
       // La venta y sus acumulados diario/semanal/mensual quedan confirmados juntos.
       lpEscribirResumenesMutacion(tx, lecturasResumen, actualUsuario);
